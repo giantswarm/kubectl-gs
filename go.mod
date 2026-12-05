@@ -262,7 +262,7 @@ replace (
 	github.com/hashicorp/vault/api => github.com/hashicorp/vault/api v1.23.0
 	github.com/yuin/goldmark => github.com/yuin/goldmark v1.8.2 // Fix CVE: force fixed version of transitive dep
 	go.mozilla.org/sops/v3 => github.com/getsops/sops/v3 v3.13.3
-	golang.org/x/crypto => golang.org/x/crypto v0.59.0
+	golang.org/x/crypto => golang.org/x/crypto v0.60.0
 	golang.org/x/text => golang.org/x/text v0.44.0
 )
 
