@@ -29,7 +29,7 @@ require (
 	github.com/giantswarm/pagekit v0.3.8
 	github.com/giantswarm/releases/sdk v0.13.0
 	github.com/giantswarm/telemetrydeck-go v0.3.19
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/go-cmp v0.7.0
 	github.com/pkg/errors v0.9.1
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2
