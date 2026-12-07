@@ -14,7 +14,6 @@ const (
 	k8sApiUrlPrefix   = "g8s"
 	happaUrlPrefix    = "happa"
 	athenaUrlPrefix   = "athena"
-	internalPrefix    = "internal"
 )
 
 const (
@@ -62,7 +61,7 @@ func isIPAddress(u string) bool {
 	return ipAddressRegexp.MatchString(u)
 }
 
-func GetBaseAndInternalPath(u string) (string, string, string, error) {
+func GetBasePathAndAthenaUrl(u string) (string, string, error) {
 	// Add https scheme if it doesn't exist.
 	urlRegexp := regexp.MustCompile("^http(s)?://.*$")
 	if matched := urlRegexp.MatchString(u); !matched {
@@ -71,38 +70,33 @@ func GetBaseAndInternalPath(u string) (string, string, string, error) {
 
 	path, err := url.ParseRequestURI(u)
 	if err != nil {
-		return "", "", "", microerror.Mask(err)
+		return "", "", microerror.Mask(err)
 	}
 
 	urlType := GetUrlType(path.Host)
 	switch urlType {
 	case UrlTypeWcK8sApi:
 		basePath := getSanitizedApiPath(path.Host)
-		return basePath, getInternalPath(path.Host), getAthenaUrl(path.Scheme, basePath, urlType), nil
+		return basePath, getAthenaUrl(path.Scheme, basePath, urlType), nil
 	case UrlTypeK8sApi:
 		if p := k8sApiURLRegexp.FindString(path.Host); len(p) > 0 {
-			return p, getInternalPath(p), getAthenaUrl(path.Scheme, p, urlType), nil
+			return p, getAthenaUrl(path.Scheme, p, urlType), nil
 		}
 		p := getSanitizedApiPath(path.Host)
-		return p, getInternalPath(p), getAthenaUrl(path.Scheme, p, urlType), nil
+		return p, getAthenaUrl(path.Scheme, p, urlType), nil
 	case UrlTypeHappa:
 		basePath := strings.ReplaceAll(path.Host, fmt.Sprintf("%s.", happaUrlPrefix), "")
-		return basePath, getInternalPath(basePath), getAthenaUrl(path.Scheme, basePath, urlType), nil
+		return basePath, getAthenaUrl(path.Scheme, basePath, urlType), nil
 	case UrlTypeIPAddress:
-		return path.Host, path.Host, getAthenaUrl(path.Scheme, path.Host, urlType), nil
+		return path.Host, getAthenaUrl(path.Scheme, path.Host, urlType), nil
 	default:
-		return "", "", "", microerror.Mask(unknownUrlTypeError)
+		return "", "", microerror.Mask(unknownUrlTypeError)
 	}
 }
 
 func getSanitizedApiPath(u string) string {
 	p := strings.SplitN(u, ":", 2)[0]
 	return strings.SplitN(p, ".", 2)[1]
-}
-
-func getInternalPath(u string) string {
-	p := strings.SplitN(u, ":", 2)[0]
-	return fmt.Sprintf("%s-%s", internalPrefix, p)
 }
 
 func getAthenaUrl(scheme string, basePath string, urlType int) string {

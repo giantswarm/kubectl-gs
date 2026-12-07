@@ -152,9 +152,9 @@ func (r *runner) loginWithInstallation(ctx context.Context, tokenOverride string
 		} else {
 			contextName := kubeconfig.GenerateKubeContextName(i.Codename)
 			if r.flag.DeviceAuth || r.isDeviceAuthContext(k8sConfigAccess, contextName) {
-				authResult, err = handleDeviceFlowOIDC(r.stdout, r.stderr, i, r.flag.InternalAPI)
+				authResult, err = handleDeviceFlowOIDC(r.stdout, r.stderr, i)
 			} else {
-				authResult, err = handleOIDC(ctx, r.stdout, r.stderr, i, r.flag.ConnectorID, r.flag.ClusterAdmin, r.flag.InternalAPI, r.flag.CallbackServerHost, r.flag.CallbackServerPort, r.flag.LoginTimeout)
+				authResult, err = handleOIDC(ctx, r.stdout, r.stderr, i, r.flag.ConnectorID, r.flag.ClusterAdmin, r.flag.CallbackServerHost, r.flag.CallbackServerPort, r.flag.LoginTimeout)
 				if err != nil && errors.Is(err, context.DeadlineExceeded) || IsAuthResponseTimedOut(err) {
 					_, _ = fmt.Fprintf(r.stderr, "\nYour authentication flow timed out after %s. Please execute the same command again.\n", r.flag.LoginTimeout.String())
 					_, _ = fmt.Fprintf(r.stderr, "You can use the --login-timeout flag to configure a longer timeout interval, for example --login-timeout=%.0fs.\n", 2*r.flag.LoginTimeout.Seconds())
@@ -170,13 +170,13 @@ func (r *runner) loginWithInstallation(ctx context.Context, tokenOverride string
 		}
 	}
 	if r.loginOptions.selfContained {
-		err = printMCCredentials(k8sConfigAccess, i, authResult, r.fs, r.flag.InternalAPI, r.flag.SelfContained)
+		err = printMCCredentials(k8sConfigAccess, i, authResult, r.fs, r.flag.SelfContained)
 		if err != nil {
 			return microerror.Mask(err)
 		}
 	} else {
 		// Store kubeconfig and CA certificate.
-		err = storeMCCredentials(k8sConfigAccess, i, authResult, r.flag.InternalAPI, r.loginOptions.switchToContext)
+		err = storeMCCredentials(k8sConfigAccess, i, authResult, r.loginOptions.switchToContext)
 		if err != nil {
 			return microerror.Mask(err)
 		}
