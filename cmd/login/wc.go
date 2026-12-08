@@ -502,8 +502,6 @@ func getWCBasePath(k8sConfigAccess clientcmd.ConfigAccess, provider string, curr
 	// Sanitize the cluster server address and extract base domain name
 	clusterServer = strings.TrimPrefix(clusterServer, "https://")
 
-	clusterServer = strings.TrimPrefix(clusterServer, "internal-")
-
 	clusterServer = strings.TrimPrefix(clusterServer, "api.")
 
 	// pure CAPI clusters have an api.$INSTALLATION prefix

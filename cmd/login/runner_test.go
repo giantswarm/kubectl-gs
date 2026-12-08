@@ -649,11 +649,10 @@ func createValidTestConfig(wcSuffix string, authProvider bool) *clientcmdapi.Con
 
 func CreateTestInstallationWithIssuer(issuer string) *installation.Installation {
 	return &installation.Installation{
-		K8sApiURL:         issuer,
-		K8sInternalApiURL: "https://g8s.codename.internal.eu-west-1.aws.gigantic.io",
-		AuthURL:           issuer,
-		Provider:          "aws",
-		Codename:          "codename",
-		CACert:            "",
+		K8sApiURL: issuer,
+		AuthURL:   issuer,
+		Provider:  "aws",
+		Codename:  "codename",
+		CACert:    "",
 	}
 }

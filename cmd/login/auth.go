@@ -32,7 +32,7 @@ type authInfo struct {
 
 // storeMCCredentials stores the installation's CA certificate, and
 // updates the kubeconfig with the configuration for the k8s api access.
-func storeMCCredentials(k8sConfigAccess clientcmd.ConfigAccess, i *installation.Installation, authResult authInfo, internalAPI bool, switchContext bool) error {
+func storeMCCredentials(k8sConfigAccess clientcmd.ConfigAccess, i *installation.Installation, authResult authInfo, switchContext bool) error {
 	config, err := k8sConfigAccess.GetStartingConfig()
 	if err != nil {
 		return microerror.Mask(err)
@@ -70,11 +70,7 @@ func storeMCCredentials(k8sConfigAccess clientcmd.ConfigAccess, i *installation.
 			initialCluster = clientcmdapi.NewCluster()
 		}
 
-		if internalAPI {
-			initialCluster.Server = i.K8sInternalApiURL
-		} else {
-			initialCluster.Server = i.K8sApiURL
-		}
+		initialCluster.Server = i.K8sApiURL
 		initialCluster.CertificateAuthority = ""
 		initialCluster.CertificateAuthorityData = []byte(i.CACert)
 
@@ -139,19 +135,10 @@ func VerifyIDTokenWithKubernetesAPI(idToken, apiServerURL string, caData []byte)
 
 // printMCCredentials saves the installation's CA certificate, and
 // writes the configuration for the k8s api access into a separate file.
-func printMCCredentials(k8sConfigAccess clientcmd.ConfigAccess, i *installation.Installation, authResult authInfo, fs afero.Fs, internalAPI bool, filePath string) error {
+func printMCCredentials(k8sConfigAccess clientcmd.ConfigAccess, i *installation.Installation, authResult authInfo, fs afero.Fs, filePath string) error {
 	kUsername := fmt.Sprintf("gs-%s-%s", authResult.username, i.Codename)
 	contextName := kubeconfig.GenerateKubeContextName(i.Codename)
 	clusterName := fmt.Sprintf("gs-%s", i.Codename)
-
-	var server string
-	{
-		if internalAPI {
-			server = i.K8sInternalApiURL
-		} else {
-			server = i.K8sApiURL
-		}
-	}
 
 	authInfo := clientcmdapi.NewAuthInfo()
 	{
@@ -167,7 +154,7 @@ func printMCCredentials(k8sConfigAccess clientcmd.ConfigAccess, i *installation.
 		Kind:       "Config",
 		Clusters: map[string]*clientcmdapi.Cluster{
 			contextName: {
-				Server:                   server,
+				Server:                   i.K8sApiURL,
 				CertificateAuthorityData: []byte(i.CACert),
 			},
 		},

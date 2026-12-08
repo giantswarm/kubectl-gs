@@ -16,17 +16,16 @@ const (
 )
 
 type Installation struct {
-	K8sApiURL         string
-	K8sInternalApiURL string
-	AuthURL           string
-	Provider          string
-	Codename          string
-	CACert            string
-	SourcePath        string
+	K8sApiURL  string
+	AuthURL    string
+	Provider   string
+	Codename   string
+	CACert     string
+	SourcePath string
 }
 
 func New(ctx context.Context, fromUrl, customAthenaUrl string) (*Installation, error) {
-	_, internalApiPath, athenaUrl, err := GetBaseAndInternalPath(fromUrl)
+	_, athenaUrl, err := GetBasePathAndAthenaUrl(fromUrl)
 	if err != nil {
 		return nil, microerror.Mask(err)
 	}
@@ -54,15 +53,13 @@ func New(ctx context.Context, fromUrl, customAthenaUrl string) (*Installation, e
 		return nil, microerror.Mask(err)
 	}
 
-	k8sInternalAPI := fmt.Sprintf("https://%s", internalApiPath)
 	i := &Installation{
-		K8sApiURL:         info.Kubernetes.ApiUrl,
-		K8sInternalApiURL: k8sInternalAPI,
-		AuthURL:           info.Kubernetes.AuthUrl,
-		Provider:          info.Identity.Provider,
-		Codename:          info.Identity.Codename,
-		CACert:            info.Kubernetes.CaCert,
-		SourcePath:        fromUrl,
+		K8sApiURL:  info.Kubernetes.ApiUrl,
+		AuthURL:    info.Kubernetes.AuthUrl,
+		Provider:   info.Identity.Provider,
+		Codename:   info.Identity.Codename,
+		CACert:     info.Kubernetes.CaCert,
+		SourcePath: fromUrl,
 	}
 
 	return i, nil

@@ -36,7 +36,7 @@ var (
 )
 
 // handleOIDC executes the OIDC authentication against an installation's authentication provider.
-func handleOIDC(ctx context.Context, out io.Writer, errOut io.Writer, i *installation.Installation, connectorID string, clusterAdmin bool, internalAPI bool, host string, port int, oidcResultTimeout time.Duration) (authInfo, error) {
+func handleOIDC(ctx context.Context, out io.Writer, errOut io.Writer, i *installation.Installation, connectorID string, clusterAdmin bool, host string, port int, oidcResultTimeout time.Duration) (authInfo, error) {
 	ctx, cancel := context.WithTimeout(ctx, oidcResultTimeout)
 	defer cancel()
 
@@ -107,17 +107,8 @@ func handleOIDC(ctx context.Context, out io.Writer, errOut io.Writer, i *install
 		authResult.clientID = clientID
 	}
 
-	var apiServerURL string
-	{
-		if internalAPI {
-			apiServerURL = i.K8sInternalApiURL
-		} else {
-			apiServerURL = i.K8sApiURL
-		}
-	}
-
 	caData := []byte(i.CACert)
-	err = VerifyIDTokenWithKubernetesAPI(authResult.token, apiServerURL, caData)
+	err = VerifyIDTokenWithKubernetesAPI(authResult.token, i.K8sApiURL, caData)
 	if err != nil {
 		_, _ = fmt.Fprintf(errOut, "%s\n", color.YellowString("OIDC flow succeeded but token verification returned error %s.", err.Error()))
 	}
@@ -125,7 +116,7 @@ func handleOIDC(ctx context.Context, out io.Writer, errOut io.Writer, i *install
 }
 
 // handleDeviceFlowOIDC executes the OIDC device authentication flow against an installation's authentication provider.
-func handleDeviceFlowOIDC(out io.Writer, errOut io.Writer, i *installation.Installation, internalAPI bool) (authInfo, error) {
+func handleDeviceFlowOIDC(out io.Writer, errOut io.Writer, i *installation.Installation) (authInfo, error) {
 	auther := oidc.NewDeviceAuthenticator(clientID, i)
 
 	deviceCodeData, err := auther.LoadDeviceCode()
@@ -146,18 +137,9 @@ func handleDeviceFlowOIDC(out io.Writer, errOut io.Writer, i *installation.Insta
 		refreshToken: deviceTokenData.RefreshToken,
 		clientID:     clientID,
 	}
-	var apiServerURL string
-	{
-		if internalAPI {
-			apiServerURL = i.K8sInternalApiURL
-		} else {
-			apiServerURL = i.K8sApiURL
-		}
-	}
-
 	caData := []byte(i.CACert)
 
-	err = VerifyIDTokenWithKubernetesAPI(authResult.token, apiServerURL, caData)
+	err = VerifyIDTokenWithKubernetesAPI(authResult.token, i.K8sApiURL, caData)
 	if err != nil {
 		_, _ = fmt.Fprintf(errOut, "%s\n", color.YellowString("OIDC device flow succeeded but token verification returned error %s.", err.Error()))
 	}
