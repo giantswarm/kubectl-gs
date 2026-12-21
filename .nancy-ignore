@@ -1,4 +1,4 @@
 CVE-2026-107325 until=2027-01-01 # go.mongodb.org/mongo-driver@v1.17.10 since=2026-12-02
-CVE-2026-128100 until=2026-12-18 # github.com/hashicorp/vault/api@v1.23.0
+CVE-2026-128100 until=2027-03-21 # github.com/hashicorp/vault/api@v1.23.0 since=2026-11-18 - Vault server ACL bug, fixed in Vault 2.2.2; the api client module has no fix and is not affected
 CVE-2026-129934 until=2027-01-01 # go.mongodb.org/mongo-driver@v1.17.10 since=2026-12-02
 CVE-2026-129935 until=2027-01-01 # go.mongodb.org/mongo-driver@v1.17.10 since=2026-12-02
