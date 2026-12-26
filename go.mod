@@ -3,7 +3,7 @@ module github.com/giantswarm/kubectl-gs/v6
 go 1.27.0
 
 require (
-	dario.cat/mergo v1.0.2
+	dario.cat/mergo v1.1.0
 	github.com/3th1nk/cidr v0.4.0
 	github.com/Masterminds/semver/v3 v3.5.0
 	github.com/Masterminds/sprig/v3 v3.3.0
